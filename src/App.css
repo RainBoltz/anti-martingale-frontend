@@ -38,6 +38,14 @@
 }
 
 /* App.css */
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+
+
 .container {
   max-width: 600px;
   width: 90%;
@@ -184,4 +192,39 @@ button {
   right: 10px;
   top: 20px;
   z-index: -1;
+}
+
+/* 手机版优化 */
+@media (max-width: 480px) {
+  .status-board div {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    max-width: none;
+  }
+
+  button {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* 按钮特效保持 */
+.betting-panel button {
+  background: linear-gradient(45deg, #00c853, #009624);
+  color: #fff;
+}
+
+.cashout-panel button {
+  background: linear-gradient(45deg, #ff9100, #ff6d00);
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
 }
