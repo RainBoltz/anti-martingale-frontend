@@ -11,6 +11,7 @@ interface GameMessage {
     profit?: number;
     multi?: number;
     id?: string;
+    name?: string;
   };
 }
 
@@ -20,6 +21,7 @@ interface PhaseInfo {
 }
 
 function App() {
+  const [nickname, setNickname] = useState("");
   const [balance, setBalance] = useState(0);
   const [multiplier, setMultiplier] = useState(1.0);
   const [betAmount, setBetAmount] = useState(10);
@@ -29,13 +31,16 @@ function App() {
   });
   const [lockedMulti, setLockedMulti] = useState(0.0);
   const [ws, setWs] = useState<WebSocket | null>(null);
+  const [showResult, setShowResult] = useState(false);
+  const [resultProfit, setResultProfit] = useState(0);
 
   // WebSocket connection
   useEffect(() => {
     const wsPrefix = window.location.protocol === "https" ? "wss" : "ws";
+    const wsPort = process.env.BACKEND_WS_PORT ?? "8080";
     const wsUrl =
       process.env.BACKEND_WS_URL ??
-      `${wsPrefix}://${window.location.host.split(":")[0]}:8080/game`;
+      `${wsPrefix}://${window.location.host.split(":")[0]}:${wsPort}/game`;
     const websocket = new WebSocket(wsUrl);
 
     websocket.onopen = () => {
@@ -53,7 +58,9 @@ function App() {
       switch (msg.event) {
         case "login_confirmed":
           const serverUserId = msg.data.id!;
+          const serverNickname = msg.data.name!;
           localStorage.setItem("USER_ID", serverUserId);
+          setNickname(serverNickname);
           break;
 
         case "phase":
@@ -78,7 +85,9 @@ function App() {
           break;
 
         case "result":
-          alert(`本回合收益：${msg.data.profit!.toFixed(2)}`);
+          setResultProfit(msg.data.profit!);
+          setShowResult(true);
+          setTimeout(() => setShowResult(false), 10000);
           break;
 
         case "lock_multi":
@@ -126,20 +135,30 @@ function App() {
 
   return (
     <div className="container">
-      <h1>我要成為炒幣王</h1>
+      {showResult && (
+        <div
+          className={`result-popup ${resultProfit > 0.0 ? "profit" : "loss"}`}
+        >
+          項目最終收益：${resultProfit.toFixed(2)}
+        </div>
+      )}
 
+      <h1>炒幣仔模擬器</h1>
+
+      <div>早安，「{nickname || "{未登入}"}」！祝您今天退休！</div>
       <div className="status-board">
         <div>
-          項目階段：{Translator.phaseName(phase)} (
-          {(phase.countdown / 1000).toFixed(1)}s)
+          項目階段：{Translator.phaseName(phase)}
+          {phase.name === "betting"
+            ? ` (倒數 ${(phase.countdown / 1000).toFixed(1)} 秒)`
+            : phase.name === "confiscate"
+            ? ` (熔斷 ${(phase.countdown / 1000).toFixed(0)} 秒)`
+            : ""}
         </div>
         <div>
           {phase.name === "confiscate" ? "最終" : "預期"}獲利倍率：
           {phase.name === "betting" ? "????" : multiplier.toFixed(2)}x
         </div>
-        {phase.name === "cashout" && (
-          <div>鎖定獲利倍率：{lockedMulti.toFixed(2)}x</div>
-        )}
         <div>錢包餘額：${balance.toFixed(2)}</div>
       </div>
 
@@ -163,15 +182,32 @@ function App() {
 
       {phase.name === "cashout" && (
         <div className="cashout-panel">
-          <button onClick={cashOut} disabled={phase.name !== "cashout"}>
-            見好即收 ({multiplier.toFixed(2)}x)
+          <button
+            onClick={cashOut}
+            disabled={phase.name !== "cashout" || lockedMulti > 0.0}
+          >
+            {lockedMulti <= 0.0 ? (
+              `鎖定倍率 (${multiplier.toFixed(2)}x)`
+            ) : (
+              <h3
+                style={{
+                  color: "black",
+                  animation: "pulse 1s infinite",
+                  fontStyle: "italic",
+                }}
+              >{`已鎖定獲利倍率：${lockedMulti.toFixed(2)}x`}</h3>
+            )}
           </button>
         </div>
       )}
 
       {phase.name === "confiscate" && (
         <div className="confiscate-message">
-          <h2>幣價已崩盤！項目方捲款潛逃！</h2>
+          <h2>
+            幣價已崩盤！
+            <wbr />
+            <span style={{ whiteSpace: "nowrap" }}>項目方捲款潛逃！</span>
+          </h2>
         </div>
       )}
     </div>
