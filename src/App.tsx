@@ -34,6 +34,10 @@ function App() {
   const [ws, setWs] = useState<WebSocket | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [resultProfit, setResultProfit] = useState(0);
+  const [balanceChangeType, setBalanceChangeType] = useState<
+    "none" | "increase" | "decrease"
+  >("none");
+  const [balanceIncoming, setBalanceIncoming] = useState(0.0);
 
   // WebSocket connection
   useEffect(() => {
@@ -54,7 +58,7 @@ function App() {
       );
     };
 
-    websocket.onmessage = (event) => {
+    websocket.onmessage = (event: MessageEvent) => {
       const msg: GameMessage = JSON.parse(event.data);
       switch (msg.event) {
         case "login_confirmed":
@@ -86,8 +90,7 @@ function App() {
           break;
 
         case "balance":
-          setBalance(msg.data.value!);
-          setBetAmount(Math.floor(msg.data.value! / 2));
+          setBalanceIncoming(msg.data.value!);
           break;
 
         case "result":
@@ -105,6 +108,26 @@ function App() {
     setWs(websocket);
     return () => websocket.close();
   }, []);
+
+  useEffect(() => {
+    const newBalance = balanceIncoming;
+    if (newBalance === balance) {
+      return;
+    } else if (newBalance < balance) {
+      setBalanceChangeType("decrease");
+    } else if (newBalance > balance) {
+      setBalanceChangeType("increase");
+    }
+    setTimeout(() => setBalanceChangeType("none"), 500);
+    setBalance(newBalance);
+    setBetAmount(Math.floor(newBalance / 2));
+  }, [
+    balanceIncoming,
+    balance,
+    setBalanceChangeType,
+    setBalance,
+    setBetAmount,
+  ]);
 
   // bet
   const placeBet = () => {
@@ -145,7 +168,7 @@ function App() {
         <div
           className={`result-popup ${resultProfit > 0.0 ? "profit" : "loss"}`}
         >
-          項目最終收益：${resultProfit.toFixed(2)}
+          您的最終收益：${resultProfit.toFixed(2)}
         </div>
       )}
 
@@ -191,7 +214,17 @@ function App() {
           </span>
         </div>
 
-        <div>錢包餘額：${balance.toFixed(2)}</div>
+        <div
+          className={
+            balanceChangeType === "decrease"
+              ? "balance-decrease"
+              : balanceChangeType === "increase"
+              ? "balance-increase"
+              : ""
+          }
+        >
+          錢包餘額：${balance.toFixed(2)}
+        </div>
       </div>
 
       {phase.name === "betting" && (
@@ -236,7 +269,7 @@ function App() {
                   animation: "pulse 1s infinite",
                   fontStyle: "italic",
                 }}
-              >{`已鎖定獲利倍率：${lockedMulti.toFixed(2)}x`}</h3>
+              >{`🔒 已鎖定獲利倍率：${lockedMulti.toFixed(2)}x`}</h3>
             )}
           </button>
         </div>

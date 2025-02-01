@@ -53,15 +53,15 @@ function Stats() {
       <h1>遊戲統計數據</h1>
       <div className="stats-grid">
         <div className="stat-card">
-          <h3>莊家優勢</h3>
+          <h3>莊家收益率</h3>
           <p>{(parseFloat(stats.house_edge) * 100).toFixed(2)}%</p>
         </div>
         <div className="stat-card">
-          <h3>最高倍率</h3>
+          <h3>最高獲利倍率</h3>
           <p>{parseFloat(stats.max_multiplier).toFixed(2)}x</p>
         </div>
         <div className="stat-card">
-          <h3>平均倍率</h3>
+          <h3>平均獲利倍率</h3>
           <p>{parseFloat(stats.mean_multiplier).toFixed(2)}x</p>
         </div>
         <div className="stat-card">
@@ -69,11 +69,11 @@ function Stats() {
           <p>{stats.rounds}</p>
         </div>
         <div className="stat-card">
-          <h3>總投注額</h3>
+          <h3>玩家總投注額</h3>
           <p>${parseFloat(stats.sum_bets).toFixed(2)}</p>
         </div>
         <div className="stat-card">
-          <h3>總派彩額</h3>
+          <h3>玩家總派彩額</h3>
           <p>${parseFloat(stats.sum_payouts).toFixed(2)}</p>
         </div>
       </div>

@@ -344,3 +344,40 @@ button:hover:not(:disabled) {
   transform: scale(1.1);
   box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
 }
+
+/* balance tracking */
+.balance-decrease {
+  animation: balanceDecrease 0.5s ease;
+  color: #ff4444;
+}
+
+.balance-increase {
+  animation: balanceIncrease 0.5s ease;
+  color: #44ff44;
+}
+
+@keyframes balanceDecrease {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+    color: #ff0000;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes balanceIncrease {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+    color: #00ff00;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
