@@ -20,10 +20,6 @@ interface PhaseInfo {
 }
 
 function App() {
-  const [userId, setUserId] = useState(() => {
-    const storageUserId = localStorage.getItem("USER_ID");
-    return storageUserId === null ? "" : storageUserId;
-  });
   const [balance, setBalance] = useState(0);
   const [multiplier, setMultiplier] = useState(1.0);
   const [betAmount, setBetAmount] = useState(10);
@@ -36,14 +32,18 @@ function App() {
 
   // WebSocket connection
   useEffect(() => {
-    const websocket = new WebSocket("ws://localhost:8080/game");
+    const wsPrefix = window.location.protocol === "https" ? "wss" : "ws";
+    const wsUrl =
+      process.env.BACKEND_WS_URL ??
+      `${wsPrefix}://${window.location.host.split(":")[0]}:8080/game`;
+    const websocket = new WebSocket(wsUrl);
 
     websocket.onopen = () => {
       // login
       websocket.send(
         JSON.stringify({
           action: "login",
-          id: userId,
+          id: localStorage.getItem("USER_ID") || "",
         })
       );
     };
@@ -54,7 +54,6 @@ function App() {
         case "login_confirmed":
           const serverUserId = msg.data.id!;
           localStorage.setItem("USER_ID", serverUserId);
-          setUserId(serverUserId);
           break;
 
         case "phase":
