@@ -155,10 +155,28 @@ function App() {
             ? ` (熔斷 ${(phase.countdown / 1000).toFixed(0)} 秒)`
             : ""}
         </div>
+        <img
+            src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExc3B5aWV2d2NhOHNlMjlyanZyMGxpdXo3emZoZzJpMDIzZzI0ZG5iaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ooU2Za2YabPy6xQA2B/giphy.gif"
+            alt="Pump pump pump!"
+            style={{
+              position: "fixed",
+              right: 0,
+              width: "25%", // 可以調整大小
+              height: "auto",
+              visibility: phase.name === "cashout" ? "visible" : "hidden",
+            }}
+          />
         <div>
           {phase.name === "confiscate" ? "最終" : "預期"}獲利倍率：
-          {phase.name === "betting" ? "????" : multiplier.toFixed(2)}x
+          {phase.name === "betting" ? (
+            "????x"
+          ) : (
+            <span style={{ fontSize: `${multiplier}rem` }}>
+              {multiplier.toFixed(2)}x
+            </span>
+          )}
         </div>
+
         <div>錢包餘額：${balance.toFixed(2)}</div>
       </div>
 

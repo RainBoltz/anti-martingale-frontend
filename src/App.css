@@ -278,3 +278,30 @@ button:hover:not(:disabled) {
     opacity: 0;
   }
 }
+
+.balloon {
+  animation-iteration-count: infinite;
+  animation-duration: 25s;
+  animation-direction: alternate;
+  animation-name: balloonize;
+  font-weight: bold;
+}
+
+@keyframes balloonize {
+  from {
+    font-size: 1rem;
+  }
+
+  to {
+    font-size: 5rem;
+  }
+}
+
+@keyframes transform {
+  from {
+    transform:scale(.1);
+  }
+  to {
+    transform:scale(1);
+  }
+}
