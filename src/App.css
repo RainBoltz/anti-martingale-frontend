@@ -102,7 +102,6 @@ h1 {
   align-items: center;
 }
 
-/* 响应式布局调整 */
 @media (max-width: 480px) {
   .container {
     width: 100%;
@@ -138,7 +137,6 @@ h1 {
   }
 }
 
-/* 移动端输入优化 */
 input[type="number"] {
   padding: 12px;
   width: 200px;
@@ -152,7 +150,6 @@ input[type="number"] {
   margin: 0 0 1rem 0;
 }
 
-/* 按钮响应式优化 */
 button {
   min-width: 200px;
   padding: 14px 28px;
@@ -189,7 +186,6 @@ button {
   100% { transform: scale(0.97); }
 }
 
-/* 保持装饰元素响应式 */
 .container::before {
   content: "₿";
   position: fixed;
@@ -200,7 +196,6 @@ button {
   z-index: -1;
 }
 
-/* 手机版优化 */
 @media (max-width: 480px) {
   .status-board div {
     flex-direction: column;
@@ -304,4 +299,48 @@ button:hover:not(:disabled) {
   to {
     transform:scale(1);
   }
+}
+
+/* bet slider */
+.bet-slider {
+  width: 100%;
+  margin: .5rem;
+  margin-bottom: 2rem;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  background: rgba(255, 215, 0, 0.1);
+  border-radius: 5px;
+  outline: none;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.bet-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: #ffd700;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.bet-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: #ffd700;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.bet-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.bet-slider::-moz-range-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
 }

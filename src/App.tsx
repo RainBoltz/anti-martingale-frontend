@@ -22,9 +22,10 @@ interface PhaseInfo {
 
 function App() {
   const [nickname, setNickname] = useState("");
-  const [balance, setBalance] = useState(0);
+  const [balance, setBalance] = useState(0.0);
   const [multiplier, setMultiplier] = useState(1.0);
-  const [betAmount, setBetAmount] = useState(10);
+  const [betAmount, setBetAmount] = useState(10.0);
+  const [sentBetAmount, setSentBetAmount] = useState(0.0);
   const [phase, setPhase] = useState<PhaseInfo>({
     name: "betting",
     countdown: 0,
@@ -76,12 +77,17 @@ function App() {
           }
           break;
 
-        case "multiplier":
+        case "multiplier": // deprecated
           setMultiplier(msg.data.value!);
+          break;
+
+        case "bet_amount":
+          setSentBetAmount(msg.data.value!);
           break;
 
         case "balance":
           setBalance(msg.data.value!);
+          setBetAmount(Math.floor(msg.data.value! / 2));
           break;
 
         case "result":
@@ -156,25 +162,33 @@ function App() {
             : ""}
         </div>
         <img
-            src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExc3B5aWV2d2NhOHNlMjlyanZyMGxpdXo3emZoZzJpMDIzZzI0ZG5iaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ooU2Za2YabPy6xQA2B/giphy.gif"
-            alt="Pump pump pump!"
-            style={{
-              position: "fixed",
-              right: 0,
-              width: "25%", // 可以調整大小
-              height: "auto",
-              visibility: phase.name === "cashout" ? "visible" : "hidden",
-            }}
-          />
+          src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExc3B5aWV2d2NhOHNlMjlyanZyMGxpdXo3emZoZzJpMDIzZzI0ZG5iaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ooU2Za2YabPy6xQA2B/giphy.gif"
+          alt="Pump pump pump!"
+          style={{
+            position: "fixed",
+            right: 0,
+            width: "23%", // 可以調整大小
+            height: "auto",
+            visibility: phase.name === "cashout" ? "visible" : "hidden",
+          }}
+        />
         <div>
-          {phase.name === "confiscate" ? "最終" : "預期"}獲利倍率：
-          {phase.name === "betting" ? (
-            "????x"
-          ) : (
-            <span style={{ fontSize: `${multiplier}rem` }}>
-              {multiplier.toFixed(2)}x
-            </span>
-          )}
+          <span>
+            {phase.name === "confiscate" ? "最終" : "預期"}獲利倍率：
+            {phase.name === "betting" ? (
+              "????x"
+            ) : (
+              <span
+                style={{
+                  fontSize: `${multiplier}rem`,
+                  fontWeight: `${multiplier * 150 + 300}`,
+                  textAlign: "left",
+                }}
+              >
+                {multiplier.toFixed(2)}x
+              </span>
+            )}
+          </span>
         </div>
 
         <div>錢包餘額：${balance.toFixed(2)}</div>
@@ -184,16 +198,25 @@ function App() {
         <div className="betting-panel">
           <input
             type="number"
-            value={betAmount}
             min="1"
-            step="1"
+            max={betAmount}
+            value={betAmount}
             onChange={(e) => setBetAmount(Math.max(1, +e.target.value))}
+            step="1"
+          />
+          <input
+            type="range"
+            min="1"
+            max={balance}
+            value={betAmount}
+            onChange={(e) => setBetAmount(Math.max(1, +e.target.value))}
+            className="bet-slider"
           />
           <button
             onClick={placeBet}
             disabled={balance < betAmount || phase.name !== "betting"}
           >
-            投入 ${betAmount}
+            衝了 (已投入 ${sentBetAmount})
           </button>
         </div>
       )}
