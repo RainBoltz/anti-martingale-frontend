@@ -42,10 +42,10 @@ function App() {
   // WebSocket connection
   useEffect(() => {
     const wsPrefix = window.location.protocol === "https" ? "wss" : "ws";
-    const wsPort = process.env.REACT_APP_BACKEND_PORT ?? "8080";
-    const wsUrl =
-      `${process.env.REACT_APP_BACKEND_URL}:${wsPort}` ??
-      `${wsPrefix}://${window.location.host.split(":")[0]}:${wsPort}/game`;
+    const wsPort = process.env.REACT_APP_BACKEND_WS_PORT ?? "8080";
+    const wsUrl = process.env.REACT_APP_BACKEND_WS_URL
+      ? `${process.env.REACT_APP_BACKEND_WS_URL}:${wsPort}/game`
+      : `${wsPrefix}://${window.location.host.split(":")[0]}:${wsPort}/game`;
     const websocket = new WebSocket(wsUrl);
 
     websocket.onopen = () => {

@@ -17,12 +17,12 @@ function Stats() {
     const fetchStats = async () => {
       try {
         const apiPrefix = window.location.protocol;
-        const apiPort = process.env.REACT_APP_BACKEND_PORT ?? "8080";
-        const url =
-          `${process.env.REACT_APP_BACKEND_URL}:${apiPort}` ??
-          `${apiPrefix}://${
-            window.location.host.split(":")[0]
-          }:${apiPort}/stats`;
+        const apiPort = process.env.REACT_APP_BACKEND_API_PORT ?? "8080";
+        const url = process.env.REACT_APP_BACKEND_API_URL
+          ? `${process.env.REACT_APP_BACKEND_API_URL}:${apiPort}/stats`
+          : `${apiPrefix}://${
+              window.location.host.split(":")[0]
+            }:${apiPort}/stats`;
 
         console.log(`fetch data from ${url}`);
         const myHeaders = new Headers();
