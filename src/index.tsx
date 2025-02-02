@@ -13,8 +13,8 @@ root.render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
-        <Route path={`${window.location.pathname}/`} element={<App />} />
-        <Route path={`${window.location.pathname}/stats`} element={<Stats />} />
+        <Route path={`/`} element={<App />} />
+        <Route path={`/stats`} element={<Stats />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>

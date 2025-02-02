@@ -41,6 +41,9 @@ function App() {
 
   // WebSocket connection
   useEffect(() => {
+    // WARNING: add overflow: hidden; to body
+    document.body.style.overflow = "hidden";
+
     const wsPrefix = window.location.protocol === "https" ? "wss" : "ws";
     const wsPort = process.env.REACT_APP_BACKEND_WS_PORT ?? "8080";
     const wsUrl = process.env.REACT_APP_BACKEND_WS_URL
