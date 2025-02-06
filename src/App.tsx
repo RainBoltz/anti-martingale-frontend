@@ -105,6 +105,21 @@ function App() {
         case "lock_multi":
           setLockedMulti(msg.data.multi!);
           break;
+
+        case "online_player_list":
+          // TODO: compare new list with old list to see if anyone left or joined
+          // TODO: compare new list with old list to see if anyone add bet amount
+          // TODO: compare new list with old list to see if anyone locked multi
+          // TODO: update online player list
+          break;
+
+        case "winner":
+          // setWinner({ ...msg.data});
+          break;
+
+        case "provably_fair":
+          // setProvablyFair(msg.data);
+          break;
       }
     };
 
