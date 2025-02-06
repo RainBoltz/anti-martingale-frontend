@@ -107,18 +107,18 @@ function App() {
           break;
 
         case "online_player_list":
-          // TODO: compare new list with old list to see if anyone left or joined
-          // TODO: compare new list with old list to see if anyone add bet amount
-          // TODO: compare new list with old list to see if anyone locked multi
+          // TODO: compare new list with old list to see if anyone left or joined -> setTotalPlayersCount, showPlayerJoinLeaveAlert
+          // TODO: compare new list with old list to see if anyone add bet amount -> setTotalSentBetAmount, setTotalBetPlayersCount, showPlayerAddBetAlert
+          // TODO: compare new list with old list to see if anyone locked multi -> showPlayerLockMultiAlert
           // TODO: update online player list
           break;
 
         case "winner":
-          // setWinner({ ...msg.data});
+          // TODO: showWinnerAlert
           break;
 
         case "provably_fair":
-          // setProvablyFair(msg.data);
+          // TODO: setProvablyFair(msg.data);
           break;
       }
     };
