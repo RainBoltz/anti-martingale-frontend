@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import GameNotifications from "./GameNotifications";
 import "./App.css";
 
 interface GameMessage {
@@ -12,12 +13,22 @@ interface GameMessage {
     multi?: number;
     id?: string;
     name?: string;
+    nickname?: string;
+    payout?: number;
+    list?: Record<string, OnlinePlayerInfo>;
   };
 }
 
 interface PhaseInfo {
   name: "betting" | "cashout" | "confiscate";
   countdown: number;
+}
+
+interface OnlinePlayerInfo {
+  // should sync with GameNotification.tsx
+  Nickname: string;
+  BetAmount: number;
+  LockedMulti: number;
 }
 
 function App() {
@@ -38,6 +49,9 @@ function App() {
     "none" | "increase" | "decrease"
   >("none");
   const [balanceIncoming, setBalanceIncoming] = useState(0.0);
+
+  const notificationsRef = useRef<any>(null);
+  const prevPlayerListRef = useRef<Record<string, OnlinePlayerInfo>>({});
 
   // WebSocket connection
   useEffect(() => {
@@ -107,14 +121,38 @@ function App() {
           break;
 
         case "online_player_list":
-          // TODO: compare new list with old list to see if anyone left or joined -> setTotalPlayersCount, showPlayerJoinLeaveAlert
-          // TODO: compare new list with old list to see if anyone add bet amount -> setTotalSentBetAmount, setTotalBetPlayersCount, showPlayerAddBetAlert
-          // TODO: compare new list with old list to see if anyone locked multi -> showPlayerLockMultiAlert
-          // TODO: update online player list
+          // 處理玩家列表更新並觸發通知
+          const newPlayerList = msg.data.list as Record<
+            string,
+            OnlinePlayerInfo
+          >;
+          const oldPlayerList = prevPlayerListRef.current;
+
+          if (
+            notificationsRef.current &&
+            Object.keys(oldPlayerList).length > 0
+          ) {
+            notificationsRef.current.handleOnlinePlayerList(
+              oldPlayerList,
+              newPlayerList
+            );
+          }
+
+          prevPlayerListRef.current = newPlayerList;
           break;
 
         case "winner":
-          // TODO: showWinnerAlert
+          // 處理獲勝者通知
+          if (
+            notificationsRef.current &&
+            msg.data.nickname &&
+            msg.data.payout
+          ) {
+            notificationsRef.current.handleWinner(
+              msg.data.nickname,
+              msg.data.payout
+            );
+          }
           break;
 
         case "provably_fair":
@@ -181,128 +219,131 @@ function App() {
   };
 
   return (
-    <div className="container">
-      {showResult && (
-        <div
-          className={`result-popup ${resultProfit > 0.0 ? "profit" : "loss"}`}
-        >
-          您的最終收益：${resultProfit.toFixed(2)}
-        </div>
-      )}
+    <>
+      <div className="container">
+        <GameNotifications ref={notificationsRef} />
+        {showResult && (
+          <div
+            className={`result-popup ${resultProfit > 0.0 ? "profit" : "loss"}`}
+          >
+            您的最終收益：${resultProfit.toFixed(2)}
+          </div>
+        )}
 
-      <h1>炒幣仔模擬器</h1>
+        <h1>炒幣仔模擬器</h1>
 
-      <div>早安，「{nickname || "{未登入}"}」！祝您今天退休！</div>
-      <div className="status-board">
-        <div>
-          項目階段：{Translator.phaseName(phase)}
-          {phase.name === "betting"
-            ? ` (倒數 ${(phase.countdown / 1000).toFixed(1)} 秒)`
-            : phase.name === "confiscate"
-            ? ` (熔斷 ${(phase.countdown / 1000).toFixed(0)} 秒)`
-            : ""}
-        </div>
-        <img
-          src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExc3B5aWV2d2NhOHNlMjlyanZyMGxpdXo3emZoZzJpMDIzZzI0ZG5iaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ooU2Za2YabPy6xQA2B/giphy.gif"
-          alt="Pump pump pump!"
-          style={{
-            position: "fixed",
-            right: 0,
-            width: "23%", // 可以調整大小
-            height: "auto",
-            visibility: phase.name === "cashout" ? "visible" : "hidden",
-          }}
-        />
-        <div>
-          <span>
-            {phase.name === "confiscate" ? "最終" : "預期"}獲利倍率：
-            {phase.name === "betting" ? (
-              "????x"
-            ) : (
-              <span
-                style={{
-                  fontSize: `${multiplier}rem`,
-                  fontWeight: `${multiplier * 150 + 300}`,
-                  textAlign: "left",
-                }}
-              >
-                {multiplier.toFixed(2)}x
-              </span>
-            )}
-          </span>
+        <div>早安，「{nickname || "{未登入}"}」！祝您今天退休！</div>
+        <div className="status-board">
+          <div>
+            項目階段：{Translator.phaseName(phase)}
+            {phase.name === "betting"
+              ? ` (倒數 ${(phase.countdown / 1000).toFixed(1)} 秒)`
+              : phase.name === "confiscate"
+              ? ` (熔斷 ${(phase.countdown / 1000).toFixed(0)} 秒)`
+              : ""}
+          </div>
+          <img
+            src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExc3B5aWV2d2NhOHNlMjlyanZyMGxpdXo3emZoZzJpMDIzZzI0ZG5iaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ooU2Za2YabPy6xQA2B/giphy.gif"
+            alt="Pump pump pump!"
+            style={{
+              position: "fixed",
+              right: 0,
+              width: "23%", // 可以調整大小
+              height: "auto",
+              visibility: phase.name === "cashout" ? "visible" : "hidden",
+            }}
+          />
+          <div>
+            <span>
+              {phase.name === "confiscate" ? "最終" : "預期"}獲利倍率：
+              {phase.name === "betting" ? (
+                "????x"
+              ) : (
+                <span
+                  style={{
+                    fontSize: `${multiplier}rem`,
+                    fontWeight: `${multiplier * 150 + 300}`,
+                    textAlign: "left",
+                  }}
+                >
+                  {multiplier.toFixed(2)}x
+                </span>
+              )}
+            </span>
+          </div>
+
+          <div
+            className={
+              balanceChangeType === "decrease"
+                ? "balance-decrease"
+                : balanceChangeType === "increase"
+                ? "balance-increase"
+                : ""
+            }
+          >
+            錢包餘額：${balance.toFixed(2)}
+          </div>
         </div>
 
-        <div
-          className={
-            balanceChangeType === "decrease"
-              ? "balance-decrease"
-              : balanceChangeType === "increase"
-              ? "balance-increase"
-              : ""
-          }
-        >
-          錢包餘額：${balance.toFixed(2)}
-        </div>
+        {phase.name === "betting" && (
+          <div className="betting-panel">
+            <input
+              type="number"
+              min="1"
+              max={betAmount}
+              value={betAmount}
+              onChange={(e) => setBetAmount(Math.max(1, +e.target.value))}
+              step="1"
+            />
+            <input
+              type="range"
+              min="1"
+              max={balance}
+              value={betAmount}
+              onChange={(e) => setBetAmount(Math.max(1, +e.target.value))}
+              className="bet-slider"
+            />
+            <button
+              onClick={placeBet}
+              disabled={balance < betAmount || phase.name !== "betting"}
+            >
+              衝了 (已投入 ${sentBetAmount})
+            </button>
+          </div>
+        )}
+
+        {phase.name === "cashout" && (
+          <div className="cashout-panel">
+            <button
+              onClick={cashOut}
+              disabled={phase.name !== "cashout" || lockedMulti > 0.0}
+            >
+              {lockedMulti <= 0.0 ? (
+                `鎖定倍率 (${multiplier.toFixed(2)}x)`
+              ) : (
+                <h3
+                  style={{
+                    color: "black",
+                    animation: "pulse 1s infinite",
+                    fontStyle: "italic",
+                  }}
+                >{`🔒 已鎖定獲利倍率：${lockedMulti.toFixed(2)}x`}</h3>
+              )}
+            </button>
+          </div>
+        )}
+
+        {phase.name === "confiscate" && (
+          <div className="confiscate-message">
+            <h2>
+              幣價已崩盤！
+              <wbr />
+              <span style={{ whiteSpace: "nowrap" }}>項目方捲款潛逃！</span>
+            </h2>
+          </div>
+        )}
       </div>
-
-      {phase.name === "betting" && (
-        <div className="betting-panel">
-          <input
-            type="number"
-            min="1"
-            max={betAmount}
-            value={betAmount}
-            onChange={(e) => setBetAmount(Math.max(1, +e.target.value))}
-            step="1"
-          />
-          <input
-            type="range"
-            min="1"
-            max={balance}
-            value={betAmount}
-            onChange={(e) => setBetAmount(Math.max(1, +e.target.value))}
-            className="bet-slider"
-          />
-          <button
-            onClick={placeBet}
-            disabled={balance < betAmount || phase.name !== "betting"}
-          >
-            衝了 (已投入 ${sentBetAmount})
-          </button>
-        </div>
-      )}
-
-      {phase.name === "cashout" && (
-        <div className="cashout-panel">
-          <button
-            onClick={cashOut}
-            disabled={phase.name !== "cashout" || lockedMulti > 0.0}
-          >
-            {lockedMulti <= 0.0 ? (
-              `鎖定倍率 (${multiplier.toFixed(2)}x)`
-            ) : (
-              <h3
-                style={{
-                  color: "black",
-                  animation: "pulse 1s infinite",
-                  fontStyle: "italic",
-                }}
-              >{`🔒 已鎖定獲利倍率：${lockedMulti.toFixed(2)}x`}</h3>
-            )}
-          </button>
-        </div>
-      )}
-
-      {phase.name === "confiscate" && (
-        <div className="confiscate-message">
-          <h2>
-            幣價已崩盤！
-            <wbr />
-            <span style={{ whiteSpace: "nowrap" }}>項目方捲款潛逃！</span>
-          </h2>
-        </div>
-      )}
-    </div>
+    </>
   );
 }
 

@@ -33,6 +33,7 @@ function Stats() {
         const response = await fetch(url, {
           headers: myHeaders,
         });
+        console.log(`got data: ${await response.text()}`);
         const data = await response.json();
         setStats(data);
       } catch (error) {
