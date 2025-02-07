@@ -230,7 +230,28 @@ button:hover:not(:disabled) {
   box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
 }
 
+.result-container {
+  position: fixed;
+  bottom: 10%;
+  left: 50%;
+  z-index: 99; /* 比通知低一層 */
+}
+
 .result-popup {
+  background: linear-gradient(45deg, #28a745, #20c997);
+  color: white;
+  padding: 15px 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  transform: translateX(-50%);
+  animation: slideUp 0.5s ease-out, fadeOut 0.5s ease-out 9.5s;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+
+/* .result-popup {
   position: fixed;
   top: 20px;
   left: 50%;
@@ -244,7 +265,7 @@ button:hover:not(:disabled) {
   animation: slideDown 0.5s ease-out, fadeOut 0.5s ease-out 9.5s;
   font-size: 1.2rem;
   font-weight: bold;
-}
+} */
 
 .result-popup.profit {
   background: linear-gradient(45deg, #28a745, #20c997);
@@ -257,6 +278,17 @@ button:hover:not(:disabled) {
 @keyframes slideDown {
   from {
     transform: translate(-50%, -100%);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translate(-50%, 100%);
     opacity: 0;
   }
   to {

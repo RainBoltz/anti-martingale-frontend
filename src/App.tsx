@@ -222,13 +222,17 @@ function App() {
     <>
       <div className="container">
         <GameNotifications ref={notificationsRef} />
-        {showResult && (
-          <div
-            className={`result-popup ${resultProfit > 0.0 ? "profit" : "loss"}`}
-          >
-            您的最終收益：${resultProfit.toFixed(2)}
-          </div>
-        )}
+        <div className="result-container">
+          {showResult && (
+            <div
+              className={`result-popup ${
+                resultProfit > 0.0 ? "profit" : "loss"
+              }`}
+            >
+              您的最終收益：${resultProfit.toFixed(2)}
+            </div>
+          )}
+        </div>
 
         <h1>炒幣仔模擬器</h1>
 
