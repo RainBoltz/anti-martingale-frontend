@@ -7,6 +7,7 @@ import {
   CircleDollarSign,
   Lock,
   Trophy,
+  Bomb,
 } from "lucide-react";
 import styles from "./GameNotifications.module.css";
 
@@ -19,7 +20,7 @@ interface OnlinePlayerInfo {
 
 type Notification = {
   id: string;
-  type: "join" | "leave" | "bet" | "lock" | "winner";
+  type: "join" | "leave" | "bet" | "lock" | "winner" | "rug-bad" | "rug-good";
   message: string;
 };
 
@@ -95,8 +96,22 @@ const GameNotifications = forwardRef<GameNotificationsRef>((_, ref) => {
       if (nickname && payout > 0) {
         addNotification(
           "winner",
-          `🎉 恭喜 ${nickname} 獲得最高收益 $${payout.toFixed(2)}！`
+          `恭喜 ${nickname} 獲得最高收益 $${payout.toFixed(2)}！ 🎉`
         );
+      }
+    },
+    handleRug: (playerList: Record<string, OnlinePlayerInfo>) => {
+      let crash = 0.0;
+      for (const player in playerList) {
+        const { BetAmount, LockedMulti } = playerList[player];
+        if (BetAmount > 0.0 && LockedMulti <= 0.0) {
+          crash += BetAmount;
+        }
+      }
+      if (crash > 0.0) {
+        addNotification("rug-bad", `這輪被捲走了 $${crash.toFixed(2)} 🥷`);
+      } else {
+        addNotification("rug-good", `這輪沒有人被捲走錢! 🎉`);
       }
     },
   }));
@@ -114,6 +129,9 @@ const GameNotifications = forwardRef<GameNotificationsRef>((_, ref) => {
         return <Lock {...iconProps} />;
       case "winner":
         return <Trophy {...iconProps} />;
+      case "rug-bad":
+      case "rug-good":
+        return <Bomb {...iconProps} />;
       default:
         return <BellRing {...iconProps} />;
     }
@@ -131,6 +149,10 @@ const GameNotifications = forwardRef<GameNotificationsRef>((_, ref) => {
         return styles.lock;
       case "winner":
         return styles.winner;
+      case "rug-bad":
+        return styles.rugbad;
+      case "rug-good":
+        return styles.ruggood;
       default:
         return styles.default;
     }

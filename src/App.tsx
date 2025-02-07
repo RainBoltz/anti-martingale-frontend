@@ -121,7 +121,6 @@ function App() {
           break;
 
         case "online_player_list":
-          // 處理玩家列表更新並觸發通知
           const newPlayerList = msg.data.list as Record<
             string,
             OnlinePlayerInfo
@@ -142,7 +141,6 @@ function App() {
           break;
 
         case "winner":
-          // 處理獲勝者通知
           if (
             notificationsRef.current &&
             msg.data.nickname &&
@@ -153,6 +151,8 @@ function App() {
               msg.data.payout
             );
           }
+
+          notificationsRef.current.handleRug(prevPlayerListRef.current);
           break;
 
         case "provably_fair":
@@ -265,8 +265,11 @@ function App() {
               ) : (
                 <span
                   style={{
-                    fontSize: `${multiplier}rem`,
-                    fontWeight: `${multiplier * 150 + 300}`,
+                    fontSize: `${Math.min(multiplier, 8.0).toFixed(2)}rem`,
+                    fontWeight: `${Math.max(
+                      Math.min(multiplier, 8.0) * 150 + 300,
+                      300
+                    )}`,
                     textAlign: "left",
                   }}
                 >
