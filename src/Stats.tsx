@@ -20,7 +20,7 @@ function Stats() {
         const apiPort = process.env.REACT_APP_BACKEND_API_PORT ?? "8080";
         const url = process.env.REACT_APP_BACKEND_API_URL
           ? `${process.env.REACT_APP_BACKEND_API_URL}:${apiPort}/stats`
-          : `${apiPrefix}://${
+          : `${apiPrefix}//${
               window.location.host.split(":")[0]
             }:${apiPort}/stats`;
 
@@ -33,7 +33,7 @@ function Stats() {
         const response = await fetch(url, {
           headers: myHeaders,
         });
-        console.log(`got data: ${await response.text()}`);
+       
         const data = await response.json();
         setStats(data);
       } catch (error) {
