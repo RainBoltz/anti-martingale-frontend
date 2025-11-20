@@ -1,53 +1,50 @@
-import { useEffect, useState } from "react";
-import "./Stats.css";
+/**
+ * Statistics dashboard component showing game statistics
+ */
 
-interface StatsData {
-  house_edge: string;
-  max_multiplier: string;
-  mean_multiplier: string;
-  rounds: string;
-  sum_bets: string;
-  sum_payouts: string;
-}
+import { useEffect, useState } from "react";
+import { StatsData } from "../types/game";
+import { fetchStats } from "../services/api";
+import { GAME_CONSTANTS } from "../constants/game";
+import "./Stats.css";
 
 function Stats() {
   const [stats, setStats] = useState<StatsData | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchStats = async () => {
+    const loadStats = async () => {
       try {
-        const apiPrefix = window.location.protocol;
-        const apiPort = process.env.REACT_APP_BACKEND_API_PORT ?? "8080";
-        const url = process.env.REACT_APP_BACKEND_API_URL
-          ? `${process.env.REACT_APP_BACKEND_API_URL}:${apiPort}/stats`
-          : `${apiPrefix}//${
-              window.location.host.split(":")[0]
-            }:${apiPort}/stats`;
-
-        console.log(`fetch data from ${url}`);
-        const myHeaders = new Headers();
-        myHeaders.append("Content-Type", "application/json");
-        myHeaders.append("Access-Control-Allow-Origin", "*");
-        myHeaders.append("Access-Control-Allow-Methods", "GET, OPTIONS");
-        myHeaders.append("Access-Control-Allow-Headers", "*");
-        const response = await fetch(url, {
-          headers: myHeaders,
-        });
-       
-        const data = await response.json();
+        const data = await fetchStats();
         setStats(data);
-      } catch (error) {
-        console.error("Failed to fetch stats:", error);
+        setError(null);
+      } catch (err) {
+        console.error("Failed to fetch stats:", err);
+        setError("Failed to load statistics");
       }
     };
 
-    fetchStats();
-    const interval = setInterval(fetchStats, 5000); // 每5秒更新一次
+    loadStats();
+    const interval = setInterval(loadStats, GAME_CONSTANTS.STATS_REFRESH_INTERVAL);
     return () => clearInterval(interval);
   }, []);
 
+  if (error) {
+    return (
+      <div className="stats-container">
+        <h1>遊戲統計數據</h1>
+        <div style={{ color: "red", textAlign: "center" }}>{error}</div>
+      </div>
+    );
+  }
+
   if (!stats) {
-    return <div>Loading...</div>;
+    return (
+      <div className="stats-container">
+        <h1>遊戲統計數據</h1>
+        <div>Loading...</div>
+      </div>
+    );
   }
 
   return (
