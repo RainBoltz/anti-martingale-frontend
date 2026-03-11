@@ -1,4 +1,7 @@
-// GameNotifications.tsx
+/**
+ * Game notifications component for displaying real-time player actions
+ */
+
 import { useState, forwardRef, useImperativeHandle } from "react";
 import {
   BellRing,
@@ -9,20 +12,9 @@ import {
   Trophy,
   Bomb,
 } from "lucide-react";
+import { Notification, OnlinePlayerInfo } from "../types/game";
+import { GAME_CONSTANTS } from "../constants/game";
 import styles from "./GameNotifications.module.css";
-
-interface OnlinePlayerInfo {
-  // should sync with App.tsx
-  Nickname: string;
-  BetAmount: number;
-  LockedMulti: number;
-}
-
-type Notification = {
-  id: string;
-  type: "join" | "leave" | "bet" | "lock" | "winner" | "rug-bad" | "rug-good";
-  message: string;
-};
 
 export interface GameNotificationsRef {
   handleOnlinePlayerList: (
@@ -30,6 +22,7 @@ export interface GameNotificationsRef {
     newList: Record<string, OnlinePlayerInfo>
   ) => void;
   handleWinner: (nickname: string, payout: number) => void;
+  handleRug: (playerList: Record<string, OnlinePlayerInfo>) => void;
 }
 
 const GameNotifications = forwardRef<GameNotificationsRef>((_, ref) => {
@@ -44,14 +37,14 @@ const GameNotifications = forwardRef<GameNotificationsRef>((_, ref) => {
 
     setNotifications((prev) => {
       const updatedNotifications = [...prev, newNotification];
-      return updatedNotifications.slice(-3); // leave at most 3 messages
+      return updatedNotifications.slice(-GAME_CONSTANTS.MAX_NOTIFICATIONS);
     });
 
     setTimeout(() => {
       setNotifications((prev) =>
         prev.filter((notification) => notification.id !== newNotification.id)
       );
-    }, 6000);
+    }, GAME_CONSTANTS.NOTIFICATION_DURATION);
   };
 
   useImperativeHandle(ref, () => ({
